@@ -1,0 +1,62 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == 'selviomarcioegres@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helpers
+    function isValidAuction(data) {
+      return data.id is string 
+        && data.createdAt is timestamp
+        && data.lots is list
+        && data.clients is list;
+    }
+
+    function isValidClientMapping(data) {
+      return data.originalName is string
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    // Auctions collection
+    match /auctions/{auctionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidAuction(incoming());
+      allow update: if isAdmin(); 
+      allow delete: if isAdmin();
+    }
+
+    // Client Mappings collection
+    match /clientMappings/{originalName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidClientMapping(incoming());
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "entities": {
+    "Auction": {
+      "title": "Auction Extraction",
+      "description": "Result of a WhatsApp chat extraction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lots": { "type": "array" },
+        "clients": { "type": "array" }
+      },
+      "required": ["id", "createdAt", "lots", "clients"]
+    },
+    "ClientMapping": {
+      "title": "Client Name Mapping",
+      "description": "Maps a WhatsApp identifier to a custom display name",
+      "type": "object",
+      "properties": {
+        "originalName": { "type": "string" },
+        "displayName": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["originalName", "displayName", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/auctions/{auctionId}": {
+      "schema": "Auction",
+      "description": "Collection of extracted auctions"
+    },
+    "/clientMappings/{originalName}": {
+      "schema": "ClientMapping",
+      "description": "Collection of client name overrides"
+    }
+  }
+}

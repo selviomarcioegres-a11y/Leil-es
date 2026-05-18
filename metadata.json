@@ -1,0 +1,8 @@
+{
+  "name": "Rainha Numismática Pro",
+  "description": "SaaS para gestão e automação de leilões numismáticos. Somos os guardiões da história.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
